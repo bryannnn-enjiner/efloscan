@@ -1,0 +1,35 @@
+============================================================
+STEP 4: TRAINING  |  device=cuda  img=384  loss=bce_weighted  sampler=True
+============================================================
+Train=6060  Val=1304
+pos_weight: {'makula': 2.21, 'papul': 1.69, 'plak': 1.02, 'nodul': 4.63, 'vesikel': 4.55, 'pustul': 5.4, 'urtika': 5.48, 'skuama': 1.75, 'krusta': 3.29, 'erosi': 3.65, 'ulkus': 5.48}
+Ep 01/30 | train_loss 0.7618 | val_loss 0.5426 | val macro-AUROC 0.7573 | 348s  <- terbaik
+Ep 02/30 | train_loss 0.5672 | val_loss 0.4499 | val macro-AUROC 0.8437 | 315s  <- terbaik
+Ep 03/30 | train_loss 0.4686 | val_loss 0.4511 | val macro-AUROC 0.8481 | 289s  <- terbaik
+Ep 04/30 | train_loss 0.4137 | val_loss 0.4300 | val macro-AUROC 0.8580 | 328s  <- terbaik
+Ep 05/30 | train_loss 0.3685 | val_loss 0.4421 | val macro-AUROC 0.8609 | 252s  <- terbaik
+Ep 06/30 | train_loss 0.3192 | val_loss 0.4655 | val macro-AUROC 0.8555 | 243s
+Ep 07/30 | train_loss 0.2908 | val_loss 0.4807 | val macro-AUROC 0.8442 | 290s
+Ep 08/30 | train_loss 0.2628 | val_loss 0.4924 | val macro-AUROC 0.8573 | 248s
+Ep 09/30 | train_loss 0.2397 | val_loss 0.5236 | val macro-AUROC 0.8560 | 248s
+Ep 10/30 | train_loss 0.2300 | val_loss 0.5366 | val macro-AUROC 0.8516 | 282s
+Ep 11/30 | train_loss 0.1965 | val_loss 0.5823 | val macro-AUROC 0.8379 | 260s
+Early stopping (tidak membaik 6 epoch).
+
+Model terbaik: epoch 5, val macro-AUROC 0.8609
+    UKK  positif_asli  diprediksi_positif  threshold  AUROC  precision  recall    F1
+ makula           231                 222       0.62  0.861      0.613   0.589 0.600
+  papul           334                 391       0.65  0.856      0.604   0.707 0.651
+   plak           659                 730       0.23  0.822      0.723   0.801 0.760
+  nodul            56                  41       0.81  0.845      0.439   0.321 0.371
+vesikel            59                  69       0.66  0.800      0.290   0.339 0.312
+ pustul            48                  57       0.83  0.934      0.561   0.667 0.610
+ urtika            10                  10       0.70  0.861      0.300   0.300 0.300
+ skuama           335                 350       0.53  0.858      0.631   0.660 0.645
+ krusta           105                 125       0.67  0.903      0.488   0.581 0.530
+  erosi            94                  94       0.76  0.828      0.394   0.394 0.394
+  ulkus            28                  31       0.61  0.902      0.258   0.286 0.271
+  MACRO          1959                2120        NaN  0.861      0.482   0.513 0.495
+
+[OK] Step 4 selesai. Lanjut: python 5_evaluate.py
+EXIT=0

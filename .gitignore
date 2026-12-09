@@ -1,0 +1,15 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+
+# Datasets (large, CC BY-NC-SA licensed) -> download with 1_*.py, do not commit
+data/
+
+# Old model backups & logs
+outputs/v1_513img/
+outputs/v2_skincon/
+outputs/gradcam_*.png
+outputs/*_log.txt
+outputs/thresholds_old.json
+outputs/metrics_test_oldthr.csv
