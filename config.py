@@ -61,3 +61,4 @@ LOSS        = "bce_weighted"   # "bce_weighted" atau "focal"
 POS_WEIGHT_MAX = 30.0     # batas atas pos_weight supaya kelas super-langka tidak meledak
 USE_SAMPLER = True        # oversampling gambar yang punya label langka
 NUM_WORKERS = 2           # di Windows kalau error, set 0
+USE_WEAK    = True        # pakai data/splits/weak.csv (label lemah dari diagnosis, step 3c) kalau ada

@@ -66,6 +66,26 @@ class FocalLoss(nn.Module):
         return ((1 - pt) ** self.gamma * bce).mean()
 
 
+class MaskedLoss(nn.Module):
+    """
+    Loss multi-label dengan label -1 = 'tidak diketahui' (label lemah step 3c) -> tidak dihitung.
+    Label lain (0, 1, atau soft 0.9) dipakai seperti biasa. focal_gamma=None -> BCE biasa.
+    """
+    def __init__(self, pos_weight=None, focal_gamma=None):
+        super().__init__()
+        self.pos_weight, self.gamma = pos_weight, focal_gamma
+
+    def forward(self, logits, y):
+        mask = (y >= 0).float()
+        t = y.clamp(min=0)
+        loss = F.binary_cross_entropy_with_logits(logits, t, pos_weight=self.pos_weight, reduction="none")
+        if self.gamma:
+            p = torch.sigmoid(logits)
+            pt = t * p + (1 - t) * (1 - p)
+            loss = (1 - pt) ** self.gamma * loss
+        return (loss * mask).sum() / mask.sum().clamp(min=1)
+
+
 @torch.no_grad()
 def predict(model, loader, device):
     model.eval()

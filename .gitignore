@@ -13,3 +13,6 @@ outputs/gradcam_*.png
 outputs/*_log.txt
 outputs/thresholds_old.json
 outputs/metrics_test_oldthr.csv
+outputs/v3_dermacon/
+outputs/gallery_cache.json
+outputs/train_v4.log

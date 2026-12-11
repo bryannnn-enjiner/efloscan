@@ -26,12 +26,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from config import (SPLIT_DIR, OUT_DIR, CLASSES, SEED, BATCH_SIZE, EPOCHS, LR, WEIGHT_DECAY,
-                    PATIENCE, LOSS, POS_WEIGHT_MAX, USE_SAMPLER, NUM_WORKERS, IMG_SIZE)
-from common import (UKKDataset, TRAIN_TF, EVAL_TF, build_model, FocalLoss, predict,
+                    PATIENCE, LOSS, POS_WEIGHT_MAX, USE_SAMPLER, NUM_WORKERS, IMG_SIZE, USE_WEAK)
+from common import (UKKDataset, TRAIN_TF, EVAL_TF, build_model, MaskedLoss, predict,
                     tune_thresholds, macro_auroc, per_class_metrics)
 
 
 def make_sampler(Y):
+    Y = (Y > 0).astype(np.float32)                    # -1 (tidak diketahui) dianggap bukan positif
     freq = Y.mean(0).clip(1e-4)
     w_cls = 1.0 / np.sqrt(freq)                       # kelas langka -> bobot besar
     w_img = np.where(Y.sum(1) > 0, (Y * w_cls).max(1), w_cls.min())
@@ -48,17 +49,22 @@ if __name__ == "__main__":
 
     tr = pd.read_csv(os.path.join(SPLIT_DIR, "train.csv"))
     va = pd.read_csv(os.path.join(SPLIT_DIR, "val.csv"))
-    Ytr = tr[CLASSES].values.astype(np.float32)
+    weak_path = os.path.join(SPLIT_DIR, "weak.csv")
+    if USE_WEAK and os.path.exists(weak_path):
+        wk = pd.read_csv(weak_path)
+        print(f"+ label lemah (step 3c): {len(wk)} gambar, hanya UKK target (UKK lain di-mask)")
+        tr = pd.concat([tr, wk], ignore_index=True)
+    Ytr = tr[CLASSES].values.astype(np.float32)          # -1 = tidak diketahui
     print(f"Train={len(tr)}  Val={len(va)}")
 
-    pos = Ytr.sum(0)
-    neg = len(Ytr) - pos
+    pos = (Ytr > 0).sum(0)
+    neg = (Ytr == 0).sum(0)
     pw = np.clip(neg / np.maximum(pos, 1), 1.0, POS_WEIGHT_MAX)
     if USE_SAMPLER:
         pw = np.sqrt(pw)
     print("pos_weight:", {c: round(float(w), 2) for c, w in zip(CLASSES, pw)})
     pw_t = torch.tensor(pw, dtype=torch.float32, device=device)
-    criterion = FocalLoss(gamma=2.0, pos_weight=pw_t) if LOSS == "focal" else nn.BCEWithLogitsLoss(pos_weight=pw_t)
+    criterion = MaskedLoss(pos_weight=pw_t, focal_gamma=2.0 if LOSS == "focal" else None)
 
     pin = device.type == "cuda"
     train_loader = DataLoader(UKKDataset(tr, TRAIN_TF), batch_size=BATCH_SIZE,
