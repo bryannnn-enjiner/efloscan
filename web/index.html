@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EfloScan — Latihan Mengenali UKK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient-start: #EEF6FC;
+      --bg-gradient-end: #F7FBFF;
+      --surface-card: #FFFFFF;
+      --surface-subtle: #F4F9FE;
+      --surface-dropzone: #F2F8FE;
+      --primary-blue: #4DB5FF;
+      --primary-blue-hover: #35A4F5;
+      --primary-blue-dark: #268CE0;
+      --primary-blue-soft: #E6F4FF;
+      --accent-mint: #55D6D2;
+      --accent-mint-soft: #E6F9F8;
+      --accent-mint-text: #157F7C;
+      --accent-indigo: #757FBF;
+      --accent-indigo-soft: #EEF0FA;
+      --accent-indigo-text: #47508E;
+      --accent-amber: #F4B752;
+      --accent-amber-soft: #FFF6E5;
+      --accent-amber-text: #9E670E;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --text-muted: #94A3B8;
+      --border-soft: #DCEBFA;
+      --border-card: #E6F0FA;
+      --radius-card: 24px;
+      --radius-inner: 16px;
+      --radius-pill: 9999px;
+      --shadow-card: 0 12px 32px -8px rgba(56, 138, 214, 0.08), 0 2px 6px rgba(56, 138, 214, 0.04);
+      --shadow-pill: 0 4px 12px rgba(56, 138, 214, 0.06);
+      --shadow-primary: 0 8px 20px -4px rgba(77, 181, 255, 0.42);
+      --transition-fast: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(160deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 55%, #EAF4FC 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-viewport-wrap {
+      max-width: 1140px;
+      margin: 12px auto 28px;
+      padding: 0 12px;
+      transition: max-width 280ms ease;
+    }
+
+    .app-viewport-wrap.is-mobile-preview { max-width: 414px; }
+
+    .efloscan-shell {
+      background: linear-gradient(180deg, #F8FCFF 0%, #EEF6FC 100%);
+      border: 1px solid #FFFFFF;
+      border-radius: 28px;
+      box-shadow: 0 20px 50px -12px rgba(45, 114, 178, 0.13);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 18px 24px;
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand__icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-blue-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand__title { margin: 0; font-size: 20px; font-weight: 800; color: var(--text-primary); }
+    .brand__subtitle { margin: 2px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .mode-tab.is-active {
+      background: var(--primary-blue);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .page-view {
+      display: none;
+      padding: 20px 24px 24px;
+      animation: fadeSlideIn 240ms ease;
+    }
+    .page-view.is-active { display: block; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .edu-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      margin-bottom: 20px;
+      background: #E8F4FE;
+      border: 1px solid #CBE5FC;
+      border-radius: 16px;
+      font-size: 13px;
+      color: #244B6E;
+      text-align: center;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .app-viewport-wrap.is-mobile-preview .two-col-grid { grid-template-columns: 1fr; }
+    @media (max-width: 860px) { .two-col-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .card__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card__title { margin: 0; font-size: 17px; font-weight: 800; color: var(--text-primary); }
+    .card__subtitle { margin: 4px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+
+    .dropzone {
+      position: relative;
+      flex: 1;
+      min-height: 295px;
+      background: var(--surface-dropzone);
+      border: 2px dashed #B9DCFB;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+    .dropzone.is-dragover { background: #E5F3FF; border-color: var(--primary-blue); }
+    .dropzone__illustration { width: 200px; max-width: 100%; margin-bottom: 6px; }
+    .dropzone__caption { margin: 4px 0 14px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+    .dropzone__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .preview-box { display: none; width: 100%; flex-direction: column; align-items: center; gap: 12px; }
+    .preview-box.is-visible { display: flex; }
+    .preview-img-frame {
+      position: relative;
+      width: 100%;
+      max-height: 240px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(30, 41, 59, 0.1);
+      background: #E2EEF8;
+    }
+    .preview-img-frame img, .preview-img-frame video {
+      width: 100%;
+      height: 225px;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(30, 41, 59, 0.78);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .sample-strip {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sample-strip__label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .sample-chip {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .sample-chip:hover, .sample-chip.is-active {
+      background: var(--primary-blue-soft);
+      border-color: #9CD3FF;
+      color: var(--primary-blue-dark);
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: 1px solid transparent;
+    }
+    .btn-pill--outline-blue { background: #EBF6FF; border-color: #9AD2FF; color: #1C7ED6; }
+    .btn-pill--outline-blue:hover { background: #DCEFFF; }
+    .btn-pill--white { background: #FFFFFF; border-color: var(--border-soft); color: var(--text-primary); box-shadow: var(--shadow-pill); }
+    .btn-pill--white:hover { border-color: #B4D7F8; }
+    .btn-pill--primary {
+      width: 100%;
+      padding: 14px 22px;
+      font-size: 14.5px;
+      background: var(--primary-blue);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-primary);
+    }
+    .btn-pill--primary:hover { background: var(--primary-blue-hover); }
+
+    .ukk-counter-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .ukk-count-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-blue-dark);
+      background: var(--primary-blue-soft);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+    }
+    .link-reset {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ukk-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .app-viewport-wrap.is-mobile-preview .ukk-pills-grid { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 520px) { .ukk-pills-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .ukk-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 8px 12px 8px 9px;
+      background: #FFFFFF;
+      border: 1.5px solid #E5EFFA;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-pill);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+    .ukk-pill:hover { border-color: #A7D6FF; }
+    .ukk-pill__dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ukk-pill__dot svg { opacity: 0; transform: scale(0.6); transition: all var(--transition-fast); }
+    .ukk-pill[data-tone="indigo"] .ukk-pill__dot { background: var(--accent-indigo); }
+    .ukk-pill[data-tone="mint"] .ukk-pill__dot { background: var(--accent-mint); }
+    .ukk-pill[data-tone="amber"] .ukk-pill__dot { background: var(--accent-amber); }
+
+    .ukk-pill.is-selected {
+      background: var(--primary-blue);
+      border-color: var(--primary-blue);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -3px rgba(77, 181, 255, 0.45);
+    }
+    .ukk-pill.is-selected .ukk-pill__dot { background: #FFFFFF; color: var(--primary-blue); }
+    .ukk-pill.is-selected .ukk-pill__dot svg { opacity: 1; transform: scale(1); }
+
+    .validation-msg {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent-amber-soft);
+      border: 1px solid #F7D494;
+      color: var(--accent-amber-text);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .validation-msg.is-visible { display: block; }
+    .card__cta-wrap { margin-top: auto; }
+
+    /* PAGE 2 */
+    .results-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .results-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .results-title { margin: 0; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+    .ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-blue-soft);
+      color: var(--primary-blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .eval-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-card);
+      background: linear-gradient(125deg, #57BCFF 0%, #3CA2F2 100%);
+      color: #FFFFFF;
+      box-shadow: 0 14px 30px -8px rgba(60, 162, 242, 0.38);
+      overflow: hidden;
+    }
+    .eval-hero__content { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .eval-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .eval-row__label { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.94); min-width: 126px; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .eval-feedback-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+    .feedback-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .feedback-pill--match { background: #D9FBF7; color: #0F6E6A; }
+    .feedback-pill--review { background: #FFF3DA; color: #9A6108; }
+    .feedback-pill--missed { background: #EEF0FA; color: #464F8E; }
+    .eval-hero__art { width: 185px; flex-shrink: 0; }
+    .app-viewport-wrap.is-mobile-preview .eval-hero { flex-direction: column; align-items: flex-start; }
+    .app-viewport-wrap.is-mobile-preview .eval-hero__art { align-self: center; width: 155px; }
+
+    .gradcam-card { margin-bottom: 20px; }
+    .gradcam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .app-viewport-wrap.is-mobile-preview .gradcam-grid { grid-template-columns: 1fr; }
+    @media (max-width: 700px) { .gradcam-grid { grid-template-columns: 1fr; } }
+
+    .heatmap-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      padding: 10px;
+      text-align: center;
+    }
+    .heatmap-tile__media { width: 100%; height: 156px; border-radius: 12px; overflow: hidden; background: #E5EFF9; }
+    .heatmap-tile__media canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .heatmap-tile__caption { margin: 9px 0 2px; font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+
+    .score-list { display: flex; flex-direction: column; gap: 12px; }
+    .score-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 40px 112px;
+      align-items: center;
+      gap: 9px;
+    }
+    .app-viewport-wrap.is-mobile-preview .score-row { grid-template-columns: 64px 1fr 38px 96px; gap: 6px; }
+    .score-row__name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .score-bar-track { width: 100%; height: 10px; border-radius: var(--radius-pill); background: #E9F1FA; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: var(--radius-pill); transition: width 450ms ease; }
+    .score-bar-fill--sky { background: var(--primary-blue); }
+    .score-bar-fill--mint { background: var(--accent-mint); }
+    .score-bar-fill--indigo { background: var(--accent-indigo); }
+    .score-bar-fill--muted { background: #BFD2E5; }
+    .score-row__pct { font-size: 12.5px; font-weight: 800; color: var(--text-primary); text-align: right; }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-tag--detected { background: var(--accent-mint-soft); color: var(--accent-mint-text); border: 1px solid #B7ECEA; }
+    .status-tag--below { background: var(--accent-indigo-soft); color: var(--accent-indigo-text); border: 1px solid #D5DAF4; }
+    .status-tag--none { color: var(--text-muted); font-weight: 600; }
+
+    .lesion-filter-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-pill);
+    }
+    .lesion-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+    .lesion-tab.is-active { background: #FFFFFF; color: var(--text-primary); box-shadow: 0 2px 6px rgba(30,41,59,0.08); }
+
+    .lesion-panels-stack { display: flex; flex-direction: column; gap: 11px; }
+    .lesion-subpanel { padding: 14px 16px; border-radius: var(--radius-inner); border: 1px solid transparent; }
+    .lesion-subpanel--sky { background: #EAF6FF; border-color: #CCE7FF; }
+    .lesion-subpanel--mint { background: #E8FAF8; border-color: #C2EFEA; }
+    .lesion-subpanel--indigo { background: #EFF1FB; border-color: #D7DCF5; }
+    .lesion-subpanel--amber { background: #FFF7E8; border-color: #F8DFB0; }
+    .lesion-subpanel__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .lesion-subpanel__title { margin: 0; font-size: 14px; font-weight: 800; color: var(--text-primary); }
+    .lesion-origin-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--text-secondary);
+    }
+    .lesion-subpanel__line { margin: 4px 0; font-size: 12.5px; line-height: 1.48; color: #334155; }
+    .app-footer { padding: 12px 24px 18px; text-align: center; font-size: 12px; color: var(--text-muted); }
+
+    /* ---- tambahan untuk versi yang terhubung ke model ---- */
+    .app-viewport-wrap { margin-top: 28px; }
+    .heatmap-tile__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btn-pill:disabled { opacity: 0.7; cursor: wait; }
+    .spinner {
+      width: 16px; height: 16px; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,0.45); border-top-color: #FFFFFF;
+      animation: spin 0.8s linear infinite; display: none;
+    }
+    .is-loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .validation-msg--error { background: #FDECEC; border-color: #F5C2C2; color: #9B2C2C; }
+    .score-row__name.is-truth::after { content: " \2713"; color: var(--accent-mint-text); }
+    .preview-img-frame video { background: #0F172A; }
+
+    /* ---- teaser galeri di halaman 1 ---- */
+    .gallery-teaser { flex-wrap: nowrap; gap: 12px; }
+    .gallery-teaser__thumbs { display: flex; flex-shrink: 0; }
+    .gallery-teaser__thumbs img {
+      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(30,41,59,0.12); margin-left: -9px;
+    }
+    .gallery-teaser__thumbs img:first-child { margin-left: 0; }
+    .gallery-teaser__text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 12px; color: var(--text-secondary); }
+    .gallery-teaser__text strong { color: var(--text-primary); font-size: 12.5px; }
+    .gallery-teaser__btn { flex-shrink: 0; padding: 7px 13px; }
+    @media (max-width: 520px) { .gallery-teaser { flex-wrap: wrap; } }
+
+    /* ---- halaman galeri ---- */
+    .gallery-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .gallery-search {
+      font-family: inherit; font-size: 12.5px; padding: 8px 14px; width: 210px;
+      border: 1px solid var(--border-soft); border-radius: var(--radius-pill); background: #FFFFFF; color: var(--text-primary);
+      outline: none; transition: border-color var(--transition-fast);
+    }
+    .gallery-search:focus { border-color: var(--primary-blue); }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 960px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gallery-empty { display: none; text-align: center; color: var(--text-muted); font-size: 13px; padding: 30px 0; }
+    .gallery-empty.is-visible { display: block; }
+
+    .ukk-card {
+      background: var(--surface-card); border: 1px solid var(--border-card); border-radius: 22px;
+      box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer; text-align: left;
+      display: flex; flex-direction: column; padding: 0; font-family: inherit; color: inherit;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .ukk-card:hover, .ukk-card:focus-visible { transform: translateY(-3px); box-shadow: 0 18px 36px -10px rgba(56,138,214,0.22); outline: none; }
+    .ukk-card__cover { position: relative; height: 170px; background: #E5EFF9; }
+    .ukk-card__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ukk-card__count {
+      position: absolute; right: 10px; bottom: 10px; background: rgba(30,41,59,0.72); color: #FFFFFF;
+      font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: var(--radius-pill);
+    }
+    .ukk-card__strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px 4px 0; }
+    .ukk-card__strip img { width: 100%; height: 52px; object-fit: cover; border-radius: 8px; display: block; background: #E5EFF9; }
+    .ukk-card__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+    .ukk-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ukk-card__name { margin: 0; font-size: 16px; font-weight: 800; }
+    .ukk-card__def { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .ukk-card__foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+    .ukk-card__size { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .ukk-card__more { font-size: 12px; font-weight: 700; color: var(--primary-blue-dark); }
+
+    .ukk-cat-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-pill); }
+    .ukk-cat-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .ukk-cat-pill[data-tone="indigo"] { background: var(--accent-indigo-soft); color: var(--accent-indigo-text); }
+    .ukk-cat-pill[data-tone="mint"] { background: var(--accent-mint-soft); color: var(--accent-mint-text); }
+    .ukk-cat-pill[data-tone="amber"] { background: var(--accent-amber-soft); color: var(--accent-amber-text); }
+
+    /* ---- modal detail ---- */
+    .ukk-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .ukk-modal[hidden] { display: none; }
+    .ukk-modal__backdrop { position: absolute; inset: 0; background: rgba(15, 33, 55, 0.45); backdrop-filter: blur(3px); }
+    .ukk-modal__panel {
+      position: relative; width: min(980px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+      background: #FFFFFF; border-radius: 26px; box-shadow: 0 30px 70px -20px rgba(15,33,55,0.45);
+      padding: 24px; animation: fadeSlideIn 200ms ease;
+    }
+    .ukk-modal__close {
+      position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; z-index: 2;
+      border: 1px solid var(--border-soft); background: #FFFFFF; font-size: 22px; line-height: 1; color: var(--text-secondary); cursor: pointer;
+    }
+    .ukk-modal__close:hover { color: var(--text-primary); border-color: #B4D7F8; }
+    .ukk-modal__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; }
+    @media (max-width: 800px) { .ukk-modal__grid { grid-template-columns: 1fr; } }
+    .ukk-viewer__main { position: relative; border-radius: 18px; overflow: hidden; background: #E5EFF9; aspect-ratio: 4 / 3; }
+    .ukk-viewer__main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ukk-viewer__thumbs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+    .ukk-viewer__thumbs button { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; cursor: pointer; background: #E5EFF9; }
+    .ukk-viewer__thumbs button.is-active { border-color: var(--primary-blue); }
+    .ukk-viewer__thumbs img { width: 100%; height: 52px; object-fit: cover; display: block; }
+    .ukk-viewer__caption { margin: 8px 2px 0; font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; }
+    .ukk-detail__title { margin: 8px 0 6px; font-size: 24px; font-weight: 800; }
+    .ukk-detail__def { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: #334155; }
+    .ukk-detail__size {
+      display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary-blue-dark);
+      background: var(--primary-blue-soft); padding: 5px 11px; border-radius: 10px; margin-bottom: 4px;
+    }
+    .ukk-detail__h { margin: 14px 0 6px; font-size: 13px; font-weight: 800; color: var(--text-primary); }
+    .ukk-detail__list { margin: 0; padding-left: 18px; font-size: 12.8px; line-height: 1.6; color: #334155; }
+    .ukk-detail__list li { margin-bottom: 3px; }
+    .ukk-detail__list--diff { list-style: none; padding-left: 0; }
+    .ukk-detail__list--diff li { padding: 7px 11px; background: var(--surface-subtle); border-radius: 10px; margin-bottom: 6px; }
+    .ukk-detail__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ukk-detail__chips span {
+      font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: var(--radius-pill);
+      background: var(--accent-mint-soft); color: var(--accent-mint-text); border: 1px solid #B7ECEA;
+    }
+    .ukk-modal__nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; }
+    .lesion-gallery-link {
+      margin-top: 6px; border: none; background: none; padding: 0; font-family: inherit;
+      font-size: 12px; font-weight: 700; color: var(--primary-blue-dark); cursor: pointer;
+    }
+    .lesion-gallery-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="app-viewport-wrap" id="viewportWrap">
+    <div class="efloscan-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__icon" aria-hidden="true">
+            <svg width="25" height="25" viewBox="0 0 28 28" fill="none">
+              <rect x="3" y="3" width="6" height="2" rx="1" fill="#4DB5FF" />
+              <rect x="3" y="3" width="2" height="6" rx="1" fill="#4DB5FF" />
+              <rect x="19" y="3" width="6" height="2" rx="1" fill="#4DB5FF" />
+              <rect x="23" y="3" width="2" height="6" rx="1" fill="#4DB5FF" />
+              <rect x="3" y="23" width="6" height="2" rx="1" fill="#4DB5FF" />
+              <rect x="3" y="19" width="2" height="6" rx="1" fill="#4DB5FF" />
+              <circle cx="13.5" cy="13.5" r="6" stroke="#268CE0" stroke-width="2" fill="#FFFFFF" />
+              <path d="M11.2 14.5C12.2 12.1 14.8 11.4 15.8 12.4C15.1 14.7 13.3 15.6 11.2 14.5Z" fill="#55D6D2" stroke="#1E293B" stroke-width="1.3" />
+              <path d="M18 18L23 23" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand__title">EfloScan</h1>
+            <p class="brand__subtitle">Latihan Mengenali Ujud Kelainan Kulit (UKK)</p>
+          </div>
+        </div>
+
+        <nav class="mode-tabs" id="modeTabsNav">
+          <button type="button" class="mode-tab is-active" data-mode="photo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            Mode Foto
+          </button>
+          <button type="button" class="mode-tab" data-mode="practice">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="4" />
+            </svg>
+            Mode Latihan
+          </button>
+          <button type="button" class="mode-tab" data-mode="gallery">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+              <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+            </svg>
+            Galeri UKK
+          </button>
+        </nav>
+      </header>
+
+      <!-- HALAMAN 1 -->
+      <main id="pageDashboard" class="page-view is-active">
+        <div class="edu-banner">
+          <span>💡</span>
+          <span><strong>Alat belajar mahasiswa kedokteran</strong> &mdash; Tebak jenis lesi terlebih dahulu sebelum melihat analisis kemiripan AI.</span>
+        </div>
+
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title" id="leftCardTitle">1. Masukkan Foto Lesi Kulit</h2>
+                <p class="card__subtitle" id="leftCardSubtitle">Gunakan kamera HP atau unggah gambar lesi yang ingin dievaluasi</p>
+              </div>
+              <button type="button" class="btn-pill btn-pill--outline-blue" id="btnNewPracticeCase" style="display: none; padding: 6px 13px; font-size: 12px;">
+                Soal Baru &#8635;
+              </button>
+            </div>
+
+            <div class="dropzone" id="dropzoneArea">
+              <div id="emptyDropzoneState">
+                <svg class="dropzone__illustration" viewBox="0 0 260 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="126" cy="96" r="68" fill="#E1F1FE" />
+                  <circle cx="72" cy="64" r="4" fill="#F4B752" />
+                  <circle cx="196" cy="52" r="5" fill="#55D6D2" />
+                  <rect x="172" y="66" width="54" height="66" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8" />
+                  <rect x="179" y="75" width="40" height="28" rx="5" fill="#FCE7D6" stroke="#1E293B" stroke-width="1.4" />
+                  <path d="M179 89C186 86 192 92 199 88C206 84 212 90 219 88" stroke="#E07A5F" stroke-width="1.6" />
+                  <ellipse cx="199" cy="86" rx="7" ry="3.5" fill="#F4B752" stroke="#1E293B" stroke-width="1.2" />
+                  <line x1="180" y1="112" x2="216" y2="112" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+                  <line x1="180" y1="119" x2="206" y2="119" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" />
+                  <rect x="150" y="34" width="32" height="24" rx="6" fill="#CBE7FF" stroke="#4DB5FF" stroke-width="1.4" />
+                  <circle cx="159" cy="43" r="2.5" fill="#4DB5FF" />
+                  <path d="M154 54L162 46L168 51L173 47L178 54H154Z" fill="#4DB5FF" />
+                  <path d="M104 98H134V162H104V98Z" fill="#F4B752" />
+                  <path d="M84 108C84 99 91 93 101 93H107L118 118L129 93H136C146 93 152 99 152 108V164H84V108Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.9" stroke-linejoin="round" />
+                  <path d="M107 93L101 116L112 121L118 136" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M129 93L135 116L124 121L118 136" stroke="#1E293B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="113" y="79" width="11" height="16" rx="5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8" />
+                  <path d="M103 61C103 51 110 45 119 45C128 45 135 51 135 61V69C135 78 128 84 119 84C110 84 103 78 103 69V61Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.9" />
+                  <path d="M101 62C99 50 106 39 119 39C129 39 138 44 137 56C133 52 128 50 121 51C114 52 109 49 105 56L103 64L101 62Z" fill="#1E293B" />
+                  <circle cx="115" cy="64" r="4.5" fill="#EBF6FF" stroke="#1E293B" stroke-width="1.5" />
+                  <circle cx="127" cy="64" r="4.5" fill="#EBF6FF" stroke="#1E293B" stroke-width="1.5" />
+                  <line x1="119.5" y1="64" x2="122.5" y2="64" stroke="#1E293B" stroke-width="1.5" />
+                  <path d="M117 74C119 76 123 76 125 74" stroke="#1E293B" stroke-width="1.6" stroke-linecap="round" />
+                  <rect x="142" y="84" width="22" height="38" rx="5" transform="rotate(8 142 84)" fill="#4DB5FF" stroke="#1E293B" stroke-width="1.8" />
+                  <rect x="145" y="88" width="16" height="28" rx="3" transform="rotate(8 145 88)" fill="#E6F4FF" />
+                  <path d="M116 140L138 112C141 109 146 111 145 115L128 149" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <line x1="68" y1="164" x2="192" y2="164" stroke="#BFD9F2" stroke-width="2" stroke-linecap="round" />
+                </svg>
+
+                <p class="dropzone__caption">Unggah foto lesi kulit atau gunakan kamera HP</p>
+                <div class="dropzone__actions">
+                  <button type="button" class="btn-pill btn-pill--outline-blue" id="btnOpenCamera">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg>
+                    Buka Kamera
+                  </button>
+                  <button type="button" class="btn-pill btn-pill--white" id="btnPickFile">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                    Pilih File Gambar
+                  </button>
+                </div>
+              </div>
+
+              <div class="preview-box" id="activePreviewState">
+                <div class="preview-img-frame">
+                  <span class="preview-badge" id="previewSourceLabel">Sampel Lesi</span>
+                  <img id="previewImageEl" alt="Preview foto lesi kulit" src="" />
+                  <video id="cameraVideoEl" autoplay playsinline style="display: none;"></video>
+                </div>
+                <div class="dropzone__actions">
+                  <button type="button" class="btn-pill btn-pill--outline-blue" id="btnCaptureSnap" style="display: none;">Ambil Jepretan Foto</button>
+                  <button type="button" class="btn-pill btn-pill--white" id="btnChangePhoto">Ganti Foto Lain</button>
+                </div>
+              </div>
+
+              <input type="file" id="fileInputGallery" accept="image/*" hidden />
+              <input type="file" id="fileInputCamera" accept="image/*" capture="environment" hidden />
+            </div>
+
+            <div class="sample-strip gallery-teaser" id="galleryTeaser">
+              <div class="gallery-teaser__thumbs" id="galleryTeaserThumbs"></div>
+              <div class="gallery-teaser__text">
+                <strong>Lupa ciri-ciri UKK?</strong>
+                <span>Lihat contoh foto &amp; penjelasan 11 UKK</span>
+              </div>
+              <button type="button" class="sample-chip gallery-teaser__btn" id="btnOpenGallery">Buka Galeri UKK &rarr;</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">2. Tebakanmu: Pilih UKK yang Terlihat</h2>
+                <p class="card__subtitle">Kamu dapat memilih beberapa jenis lesi kulit sekaligus</p>
+              </div>
+            </div>
+
+            <div class="ukk-counter-row">
+              <span class="ukk-count-badge" id="selectedCountBadge">0 lesi dipilih</span>
+              <button type="button" class="link-reset" id="btnResetGuesses">Reset pilihan</button>
+            </div>
+
+            <div class="ukk-pills-grid" id="ukkPillsGrid"></div>
+            <div class="validation-msg" id="validationBanner"></div>
+
+            <div class="card__cta-wrap">
+              <button type="button" class="btn-pill btn-pill--primary" id="btnAnalyzeSubmit">
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="btnAnalyzeLabel">Analisis &amp; Lihat Hasil &rarr;</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- HALAMAN 2 -->
+      <main id="pageResults" class="page-view">
+        <div class="results-nav">
+          <button type="button" class="btn-pill btn-pill--white" id="btnBackDashboard">
+            &larr; Kembali ke Dashboard Utama
+          </button>
+        </div>
+
+        <div class="results-header-row">
+          <h2 class="results-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4DB5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1" /><polyline points="9 13 11 15 15 11" /></svg>
+            Hasil Evaluasi &amp; Kemiripan Lesi (UKK)
+          </h2>
+          <span class="ref-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></svg>
+            Referensi Evaluasi Belajar
+          </span>
+        </div>
+
+        <section class="eval-hero">
+          <div class="eval-hero__content">
+            <div class="eval-row" id="doctorTruthRow" style="display: none;">
+              <span class="eval-row__label">Jawaban Dokter:</span>
+              <div id="doctorTruthTags" style="display: flex; flex-wrap: wrap; gap: 7px;"></div>
+            </div>
+            <div class="eval-row">
+              <span class="eval-row__label">Tebakanmu:</span>
+              <div id="userGuessTags" style="display: flex; flex-wrap: wrap; gap: 7px;"></div>
+            </div>
+            <div class="eval-row">
+              <span class="eval-row__label">Prediksi Model AI:</span>
+              <div id="modelPredTags" style="display: flex; flex-wrap: wrap; gap: 7px;"></div>
+            </div>
+            <div class="eval-feedback-pills" id="evalFeedbackPills"></div>
+          </div>
+
+          <div class="eval-hero__art" aria-hidden="true">
+            <svg viewBox="0 0 220 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="18" width="66" height="86" rx="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8" />
+              <rect x="33" y="12" width="28" height="11" rx="4" fill="#F4B752" stroke="#1E293B" stroke-width="1.6" />
+              <rect x="23" y="31" width="48" height="32" rx="5" fill="#FCE5D4" />
+              <path d="M23 47C31 44 38 50 47 46C56 42 63 48 71 46" stroke="#E07A5F" stroke-width="1.6" />
+              <line x1="24" y1="74" x2="56" y2="74" stroke="#64748B" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="24" y1="84" x2="48" y2="84" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" />
+              <polygon points="64,74 71,86 57,86" fill="#55D6D2" stroke="#1E293B" stroke-width="1.3" />
+              <path d="M126 68C126 60 132 54 141 54H173C182 54 188 60 188 68V126H126V68Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.9" />
+              <path d="M148 54H166V126H148V54Z" fill="#DCEFFF" />
+              <path d="M147 54L141 76L157 88L173 76L167 54" stroke="#1E293B" stroke-width="1.7" fill="none" />
+              <circle cx="152" cy="83" r="3.5" fill="#55D6D2" stroke="#1E293B" stroke-width="1.4" />
+              <rect x="152" y="42" width="10" height="14" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.7" />
+              <rect x="143" y="15" width="27" height="31" rx="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.9" />
+              <path d="M142 28C141 17 148 11 158 11C167 11 173 16 172 26C167 22 161 21 155 22C149 23 145 22 142 28Z" fill="#1E293B" />
+              <circle cx="152" cy="29" r="1.6" fill="#1E293B" />
+              <circle cx="162" cy="29" r="1.6" fill="#1E293B" />
+              <path d="M154 36C156 38 159 38 161 36" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round" />
+              <rect x="136" y="84" width="28" height="36" rx="4" transform="rotate(-8 136 84)" fill="#F4B752" stroke="#1E293B" stroke-width="1.7" />
+              <circle cx="111" cy="52" r="12" fill="rgba(255,255,255,0.35)" stroke="#FFFFFF" stroke-width="3.5" />
+              <circle cx="111" cy="52" r="12" stroke="#1E293B" stroke-width="1.8" />
+              <line x1="103" y1="61" x2="95" y2="73" stroke="#F4B752" stroke-width="4.5" stroke-linecap="round" />
+              <line x1="103" y1="61" x2="95" y2="73" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
+        </section>
+
+        <section class="card gradcam-card">
+          <div class="card__header" style="margin-bottom: 12px;">
+            <div>
+              <h3 class="card__title" style="font-size: 16px;">Visualisasi Area Lesi (Heatmap Grad-CAM)</h3>
+              <p class="card__subtitle">Area berwarna hangat menunjukkan fokus prediksi model per UKK</p>
+            </div>
+          </div>
+          <div class="gradcam-grid" id="gradcamGallery"></div>
+        </section>
+
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="card__header">
+              <div>
+                <h3 class="card__title" style="font-size: 16px;">Persentase Kemiripan Semua UKK</h3>
+                <p class="card__subtitle">Probabilitas multi-label independen untuk ke-11 kelas lesi kulit</p>
+              </div>
+            </div>
+            <div class="score-list" id="similarityScoreList"></div>
+          </section>
+
+          <section class="card">
+            <div class="card__header" style="align-items: center; flex-wrap: wrap;">
+              <h3 class="card__title" style="font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></svg>
+                Informasi Lesi yang Ditebak &amp; Terdeteksi
+              </h3>
+              <div class="lesion-filter-tabs" id="lesionFilterTabs"></div>
+            </div>
+            <div class="lesion-panels-stack" id="unifiedLesionPanels"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- HALAMAN 3: GALERI & REFERENSI UKK -->
+      <main id="pageGallery" class="page-view">
+        <div class="results-header-row">
+          <div>
+            <h2 class="results-title">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4DB5FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" /></svg>
+              Galeri &amp; Referensi UKK
+            </h2>
+            <p class="card__subtitle" style="margin-top: 6px;">Contoh foto asli berlabel dokter spesialis kulit, ciri khas, dan cara membedakan 11 Ujud Kelainan Kulit</p>
+          </div>
+          <div class="gallery-tools">
+            <div class="lesion-filter-tabs" id="galleryFilterTabs">
+              <button type="button" class="lesion-tab is-active" data-filter="all">Semua</button>
+              <button type="button" class="lesion-tab" data-filter="Lesi Primer">Lesi Primer</button>
+              <button type="button" class="lesion-tab" data-filter="Lesi Sekunder">Lesi Sekunder</button>
+            </div>
+            <input type="search" class="gallery-search" id="gallerySearch" placeholder="Cari UKK / penyakit..." aria-label="Cari UKK atau penyakit" />
+          </div>
+        </div>
+
+        <div class="edu-banner" style="margin-bottom: 18px;">
+          <span>🔎</span>
+          <span><strong>Lesi primer</strong> muncul langsung dari proses penyakit; <strong>lesi sekunder</strong> terbentuk dari perubahan lesi primer (garukan, pecah, mengering, atau infeksi).</span>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <p class="gallery-empty" id="galleryEmpty">Tidak ada UKK yang cocok dengan pencarian.</p>
+      </main>
+
+      <!-- MODAL DETAIL UKK -->
+      <div class="ukk-modal" id="ukkModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+        <div class="ukk-modal__backdrop" data-close="1"></div>
+        <div class="ukk-modal__panel">
+          <button type="button" class="ukk-modal__close" data-close="1" aria-label="Tutup">&times;</button>
+          <div class="ukk-modal__grid">
+            <div class="ukk-viewer">
+              <div class="ukk-viewer__main">
+                <img id="modalMainImg" alt="" />
+                <span class="preview-badge" id="modalImgBadge"></span>
+              </div>
+              <div class="ukk-viewer__thumbs" id="modalThumbs"></div>
+              <p class="ukk-viewer__caption" id="modalImgCaption"></p>
+            </div>
+            <div class="ukk-detail">
+              <span class="ukk-cat-pill" id="modalCategory"></span>
+              <h3 class="ukk-detail__title" id="modalTitle"></h3>
+              <p class="ukk-detail__def" id="modalDef"></p>
+              <div class="ukk-detail__size" id="modalSize"></div>
+              <h4 class="ukk-detail__h">Ciri khas</h4>
+              <ul class="ukk-detail__list" id="modalCiri"></ul>
+              <h4 class="ukk-detail__h">Cara membedakan</h4>
+              <ul class="ukk-detail__list ukk-detail__list--diff" id="modalBeda"></ul>
+              <h4 class="ukk-detail__h">Contoh penyakit</h4>
+              <div class="ukk-detail__chips" id="modalPenyakit"></div>
+              <div class="ukk-modal__nav">
+                <button type="button" class="btn-pill btn-pill--white" id="modalPrev">&larr; <span id="modalPrevName"></span></button>
+                <button type="button" class="btn-pill btn-pill--white" id="modalNext"><span id="modalNextName"></span> &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        Model EfficientNet-B0 Multi-Label (11 Kelas UKK) &bull; EfloScan adalah alat bantu belajar, bukan alat diagnosis klinis &bull; Foto tidak disimpan.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // ================= Data edukasi (Tabel 3.1 proposal) =================
+    const UKK_CATALOG = [
+      { id: "plak", name: "Plak", category: "Lesi Primer", tone: "indigo", ciri: "Menonjol dan mendatar, diameter > 1 cm, sering berupa gabungan beberapa papul.", penyakit: "Psoriasis, tinea korporis, dermatitis kronis" },
+      { id: "papul", name: "Papul", category: "Lesi Primer", tone: "mint", ciri: "Penonjolan di atas permukaan kulit, berbatas tegas, padat, diameter < 1 cm.", penyakit: "Akne vulgaris, veruka, liken planus, prurigo" },
+      { id: "skuama", name: "Skuama", category: "Lesi Sekunder", tone: "amber", ciri: "Lapisan stratum korneum (tanduk) yang terlepas dari kulit (sisik halus hingga kasar).", penyakit: "Psoriasis, tinea, dermatitis seboroik, pitiriasis rosea" },
+      { id: "makula", name: "Makula", category: "Lesi Primer", tone: "indigo", ciri: "Perubahan warna kulit berbatas tegas, datar, tidak teraba (< 1 cm; > 1 cm disebut patch).", penyakit: "Vitiligo, pitiriasis versikolor, melasma, kusta" },
+      { id: "nodul", name: "Nodul", category: "Lesi Primer", tone: "mint", ciri: "Massa padat berbatas tegas, terletak lebih dalam (dermis/subkutis), diameter > 1 cm.", penyakit: "Kista epidermoid, eritema nodosum, prurigo nodularis" },
+      { id: "vesikel", name: "Vesikel", category: "Lesi Primer", tone: "amber", ciri: "Gelembung berisi cairan serum jernih; vesikel < 1 cm (> 1 cm disebut bula).", penyakit: "Varisela, herpes zoster, herpes simpleks, pemfigus" },
+      { id: "pustul", name: "Pustul", category: "Lesi Primer", tone: "mint", ciri: "Penonjolan kulit superfisial berbatas tegas yang berisi nanah (pus).", penyakit: "Folikulitis, impetigo, akne vulgaris, psoriasis pustulosa" },
+      { id: "urtika", name: "Urtika", category: "Lesi Primer", tone: "amber", ciri: "Edema setempat yang timbul mendadak, hilang < 24 jam, umumnya gatal.", penyakit: "Urtikaria akut/kronis, reaksi gigitan serangga" },
+      { id: "krusta", name: "Krusta", category: "Lesi Sekunder", tone: "indigo", ciri: "Cairan tubuh (serum, darah, atau nanah) yang mengering di permukaan kulit (keropeng).", penyakit: "Impetigo krustosa, dermatitis eksudatif, herpes mengering" },
+      { id: "erosi", name: "Erosi", category: "Lesi Sekunder", tone: "amber", ciri: "Kehilangan jaringan kulit sebatas sebagian epidermis, tidak berdarah.", penyakit: "Bula atau vesikel yang pecah, ekskoriasi garukan" },
+      { id: "ulkus", name: "Ulkus", category: "Lesi Sekunder", tone: "indigo", ciri: "Kehilangan jaringan kulit melewati epidermis hingga dermis atau lebih dalam.", penyakit: "Ulkus diabetik, ulkus venosum, ulkus durum" }
+    ];
+    const UKK_BY_ID = Object.fromEntries(UKK_CATALOG.map((u) => [u.id, u]));
+
+    // Isi galeri/referensi (perlu divalidasi narasumber/dokter sebelum dipakai resmi)
+    const UKK_DETAIL = {
+      makula: {
+        definisi: "Perubahan warna kulit yang berbatas tegas, setinggi permukaan kulit (datar), tanpa perubahan tekstur atau ketebalan.",
+        ukuran: "< 1 cm (> 1 cm: patch/bercak)",
+        ciri: ["Datar, tidak menonjol dan tidak cekung", "Tidak teraba saat diraba dengan mata tertutup", "Warna bisa lebih putih (hipopigmentasi), lebih gelap (hiperpigmentasi), atau merah (eritema)"],
+        beda: ["<strong>vs Papul/Plak:</strong> papul dan plak teraba menonjol, makula tidak", "<strong>vs Patch:</strong> sama-sama datar, patch berukuran > 1 cm"]
+      },
+      papul: {
+        definisi: "Penonjolan padat di atas permukaan kulit yang berbatas tegas dan tidak berisi cairan.",
+        ukuran: "< 1 cm",
+        ciri: ["Teraba menonjol dan padat", "Puncak bisa bulat (kubah), datar, atau runcing", "Bisa tunggal atau banyak, kadang bergabung menjadi plak"],
+        beda: ["<strong>vs Vesikel/Pustul:</strong> papul padat, tidak berisi cairan atau nanah", "<strong>vs Nodul:</strong> nodul > 1 cm dan letaknya lebih dalam", "<strong>vs Plak:</strong> plak > 1 cm dengan permukaan mendatar"]
+      },
+      plak: {
+        definisi: "Peninggian di atas permukaan kulit dengan permukaan rata (mendatar), sering terbentuk dari gabungan beberapa papul.",
+        ukuran: "> 1 cm",
+        ciri: ["Lebar dibanding tingginya (seperti dataran tinggi)", "Batas biasanya tegas", "Sering disertai skuama di permukaannya (mis. psoriasis)"],
+        beda: ["<strong>vs Papul:</strong> papul < 1 cm", "<strong>vs Nodul:</strong> nodul berbentuk kubah dan berada lebih dalam", "<strong>vs Urtika:</strong> urtika hilang < 24 jam, plak menetap"]
+      },
+      nodul: {
+        definisi: "Massa padat berbatas tegas yang terletak lebih dalam di dermis atau subkutis.",
+        ukuran: "> 1 cm",
+        ciri: ["Padat, kenyal sampai keras saat diraba", "Bisa menonjol, atau lebih jelas teraba daripada terlihat", "Kulit di atasnya bisa normal atau berubah warna"],
+        beda: ["<strong>vs Papul:</strong> papul < 1 cm dan superfisial", "<strong>vs Kista:</strong> kista berisi cairan/massa semi-padat dan memiliki kapsul"]
+      },
+      vesikel: {
+        definisi: "Gelembung berisi cairan serum yang jernih di bawah atau di dalam epidermis.",
+        ukuran: "< 1 cm (> 1 cm: bula)",
+        ciri: ["Isi jernih, dinding tipis dan tampak transparan", "Mudah pecah, lalu meninggalkan erosi atau krusta", "Sering berkelompok (mis. herpes) atau tersebar (varisela)"],
+        beda: ["<strong>vs Pustul:</strong> pustul berisi nanah (keruh, kuning-putih)", "<strong>vs Bula:</strong> sama-sama berisi cairan jernih, bula > 1 cm"]
+      },
+      pustul: {
+        definisi: "Penonjolan kulit superfisial berbatas tegas yang berisi nanah (pus).",
+        ukuran: "Umumnya < 1 cm",
+        ciri: ["Isi keruh berwarna putih, kuning, atau kehijauan", "Sering berpusat pada folikel rambut", "Bisa disertai kemerahan di sekitarnya"],
+        beda: ["<strong>vs Vesikel:</strong> vesikel berisi cairan jernih", "<strong>vs Papul:</strong> papul padat tanpa isi"]
+      },
+      urtika: {
+        definisi: "Edema (bengkak) setempat di dermis yang timbul mendadak dan menghilang dalam waktu kurang dari 24 jam tanpa bekas.",
+        ukuran: "Beberapa mm sampai beberapa cm",
+        ciri: ["Menonjol, merah muda dengan bagian tengah kadang pucat", "Sangat gatal", "Bentuk dan lokasi berubah-ubah, hilang tanpa bekas"],
+        beda: ["<strong>vs Plak:</strong> plak menetap, urtika hilang < 24 jam", "<strong>vs Angioedema:</strong> angioedema lebih dalam (subkutis), sering di bibir/kelopak mata"]
+      },
+      skuama: {
+        definisi: "Lapisan stratum korneum (lapisan tanduk) yang terlepas dari permukaan kulit.",
+        ukuran: "Halus seperti dedak sampai lembaran besar",
+        ciri: ["Halus seperti dedak (pitiriasiformis) sampai kasar berlapis (psoriasiformis)", "Warna putih keperakan (psoriasis) atau kuning berminyak (dermatitis seboroik)", "Bisa hanya di tepi lesi (tinea) atau seperti kerah (koleret, pitiriasis rosea)"],
+        beda: ["<strong>vs Krusta:</strong> skuama adalah keratin kering, krusta adalah cairan tubuh yang mengering", "Skuama biasanya menumpang di atas plak atau papul"]
+      },
+      krusta: {
+        definisi: "Cairan tubuh (serum, darah, atau nanah) yang mengering bersama sisa jaringan di permukaan kulit (keropeng).",
+        ukuran: "Bervariasi",
+        ciri: ["Kuning madu: dari serum (khas impetigo)", "Coklat kehitaman: dari darah", "Kuning kehijauan: dari nanah"],
+        beda: ["<strong>vs Skuama:</strong> skuama berasal dari lapisan tanduk, bukan cairan", "Krusta sering muncul setelah vesikel, pustul, atau erosi"]
+      },
+      erosi: {
+        definisi: "Kehilangan jaringan kulit yang hanya sebatas epidermis, tidak sampai dermis.",
+        ukuran: "Bervariasi",
+        ciri: ["Tampak basah, merah, dan mengilap", "Tidak berdarah", "Sembuh tanpa jaringan parut"],
+        beda: ["<strong>vs Ulkus:</strong> ulkus lebih dalam (sampai dermis) dan sembuh dengan parut", "<strong>vs Ekskoriasi:</strong> ekskoriasi berbentuk garis akibat garukan, bisa sampai dermis papilar"]
+      },
+      ulkus: {
+        definisi: "Kehilangan jaringan kulit yang melewati epidermis hingga dermis atau lebih dalam.",
+        ukuran: "Bervariasi",
+        ciri: ["Memiliki tepi, dinding, dasar, dan isi yang dapat dinilai", "Dasar bisa berisi jaringan granulasi, fibrin, atau jaringan nekrotik", "Sembuh dengan jaringan parut"],
+        beda: ["<strong>vs Erosi:</strong> erosi hanya sebatas epidermis dan tidak berparut", "Bentuk tepi membantu diagnosis: menggaung (pioderma gangrenosum), meninggi keras (keganasan)"]
+      }
+    };
+    const $ = (id) => document.getElementById(id);
+    const pct = (p) => Math.round(p * 100);
+
+    const state = {
+      mode: "photo",
+      page: "dashboard",
+      selectedGuesses: new Set(),
+      imageDataUrl: null,
+      caseId: null,          // diisi untuk soal latihan (foto data uji)
+      practiceCount: 0,
+      gallery: {},           // { ukk: [{id, labels, source}] }
+      galleryFilter: "all",
+      galleryQuery: "",
+      modalUkk: null,
+      modalImgIndex: 0,
+      modalReturnFocus: null,
+      cameraStream: null,
+      activeLesionFilter: "all",
+      busy: false
+    };
+
+    // ================= Util =================
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      if (!res.ok) {
+        let msg = `Server error (${res.status})`;
+        try { msg = (await res.json()).detail || msg; } catch (e) { /* biarkan default */ }
+        throw new Error(msg);
+      }
+      return res.json();
+    }
+
+    function showBanner(msg, isError) {
+      const b = $("validationBanner");
+      b.textContent = msg;
+      b.classList.toggle("validation-msg--error", !!isError);
+      b.classList.add("is-visible");
+    }
+    function hideBanner() { $("validationBanner").classList.remove("is-visible"); }
+
+    function setBusy(busy, label) {
+      state.busy = busy;
+      const btn = $("btnAnalyzeSubmit");
+      btn.disabled = busy;
+      btn.classList.toggle("is-loading", busy);
+      $("btnAnalyzeLabel").innerHTML = busy ? (label || "Menganalisis...") : "Analisis &amp; Lihat Hasil &rarr;";
+    }
+
+    // ================= Halaman 1: pilihan UKK =================
+    function renderUkkPills() {
+      const grid = $("ukkPillsGrid");
+      grid.innerHTML = "";
+      UKK_CATALOG.forEach((ukk) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ukk-pill${state.selectedGuesses.has(ukk.id) ? " is-selected" : ""}`;
+        btn.dataset.tone = ukk.tone;
+        btn.setAttribute("aria-pressed", state.selectedGuesses.has(ukk.id));
+        btn.innerHTML = `
+          <span class="ukk-pill__dot">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </span>
+          <span>${ukk.name}</span>`;
+        btn.addEventListener("click", () => {
+          if (state.selectedGuesses.has(ukk.id)) state.selectedGuesses.delete(ukk.id);
+          else state.selectedGuesses.add(ukk.id);
+          hideBanner();
+          renderUkkPills();
+        });
+        grid.appendChild(btn);
+      });
+      $("selectedCountBadge").textContent = `${state.selectedGuesses.size} lesi dipilih`;
+    }
+
+    // ================= Halaman 1: foto =================
+    function stopCameraStream() {
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach((t) => t.stop());
+        state.cameraStream = null;
+      }
+    }
+
+    function updatePreviewUI(label) {
+      const emptyEl = $("emptyDropzoneState"), activeEl = $("activePreviewState");
+      const imgEl = $("previewImageEl"), videoEl = $("cameraVideoEl");
+      const camOn = !!state.cameraStream;
+      videoEl.style.display = camOn ? "block" : "none";
+      imgEl.style.display = camOn ? "none" : "block";
+      $("btnCaptureSnap").style.display = camOn ? "inline-flex" : "none";
+      if (state.imageDataUrl || camOn) {
+        emptyEl.style.display = "none";
+        activeEl.classList.add("is-visible");
+        if (!camOn) imgEl.src = state.imageDataUrl;
+        $("previewSourceLabel").textContent = camOn ? "Kamera aktif" : (label || "Foto Siap Dianalisis");
+        $("btnChangePhoto").style.display = state.mode === "practice" ? "none" : "inline-flex";
+        $("btnChangePhoto").textContent = camOn ? "Batal" : "Ganti Foto Lain";
+      } else {
+        emptyEl.style.display = "block";
+        activeEl.classList.remove("is-visible");
+      }
+    }
+
+    function setImage(dataUrl, label, caseId) {
+      stopCameraStream();
+      state.imageDataUrl = dataUrl;
+      state.caseId = caseId || null;
+      updatePreviewUI(label);
+      hideBanner();
+    }
+
+    function readFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) { showBanner("File harus berupa gambar (JPG/PNG).", true); return; }
+      const r = new FileReader();
+      r.onload = (ev) => setImage(ev.target.result, `File: ${file.name}`);
+      r.readAsDataURL(file);
+    }
+
+    async function openCamera() {
+      // Kamera langsung di browser (laptop/HP via localhost/https); kalau tidak bisa -> kamera bawaan HP
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.isSecureContext) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+          stopCameraStream();
+          state.cameraStream = stream;
+          $("cameraVideoEl").srcObject = stream;
+          updatePreviewUI();
+          return;
+        } catch (e) { /* izin ditolak / tidak ada kamera -> fallback */ }
+      }
+      $("fileInputCamera").click();
+    }
+
+    function captureSnap() {
+      const v = $("cameraVideoEl");
+      if (!v.videoWidth) return;
+      const c = document.createElement("canvas");
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0);
+      setImage(c.toDataURL("image/jpeg", 0.92), "Foto dari kamera");
+    }
+
+    // ================= Galeri & referensi UKK =================
+    const imgUrl = (id, w) => `/api/image/${encodeURIComponent(id)}?w=${w || 480}`;
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+    async function loadGallery() {
+      try {
+        state.gallery = await api("/api/gallery");
+      } catch (e) {
+        state.gallery = {};
+      }
+      // teaser kecil di halaman 1: 1 foto dari 5 UKK berbeda
+      $("galleryTeaserThumbs").innerHTML = ["plak", "pustul", "makula", "vesikel", "ulkus"]
+        .filter((id) => (state.gallery[id] || []).length)
+        .map((id) => `<img src="${imgUrl(state.gallery[id][0].id, 240)}" alt="${UKK_BY_ID[id].name}" title="${UKK_BY_ID[id].name}" loading="lazy" />`).join("");
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const q = state.galleryQuery.trim().toLowerCase();
+      const items = UKK_CATALOG.filter((u) => {
+        if (state.galleryFilter !== "all" && u.category !== state.galleryFilter) return false;
+        if (!q) return true;
+        const d = UKK_DETAIL[u.id];
+        return [u.name, u.penyakit, d.definisi, ...d.ciri].join(" ").toLowerCase().includes(q);
+      });
+      $("galleryEmpty").classList.toggle("is-visible", items.length === 0);
+      $("galleryGrid").innerHTML = items.map((u) => {
+        const imgs = state.gallery[u.id] || [];
+        const cover = imgs[0] ? `<img src="${imgUrl(imgs[0].id, 480)}" alt="Contoh ${u.name}" loading="lazy" />` : "";
+        const strip = imgs.slice(1, 4).map((it) => `<img src="${imgUrl(it.id, 240)}" alt="" loading="lazy" />`).join("");
+        return `
+          <button type="button" class="ukk-card" data-ukk="${u.id}" aria-label="Lihat detail ${u.name}">
+            <div class="ukk-card__cover">${cover}${imgs.length ? `<span class="ukk-card__count">${imgs.length} foto</span>` : ""}</div>
+            ${strip ? `<div class="ukk-card__strip">${strip}</div>` : ""}
+            <div class="ukk-card__body">
+              <div class="ukk-card__head">
+                <h3 class="ukk-card__name">${u.name}</h3>
+                <span class="ukk-cat-pill" data-tone="${u.tone}">${u.category}</span>
+              </div>
+              <p class="ukk-card__def">${UKK_DETAIL[u.id].definisi}</p>
+              <div class="ukk-card__foot">
+                <span class="ukk-card__size">${UKK_DETAIL[u.id].ukuran}</span>
+                <span class="ukk-card__more">Lihat detail &rarr;</span>
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+      $("galleryGrid").querySelectorAll(".ukk-card").forEach((card) => {
+        card.addEventListener("click", () => openUkkModal(card.dataset.ukk));
+      });
+    }
+
+    function openUkkModal(id, imgIndex) {
+      const u = UKK_BY_ID[id], d = UKK_DETAIL[id];
+      state.modalUkk = id;
+      const cat = $("modalCategory");
+      cat.dataset.tone = u.tone;
+      cat.textContent = u.category;
+      $("modalTitle").textContent = u.name;
+      $("modalDef").textContent = d.definisi;
+      $("modalSize").textContent = `Ukuran: ${d.ukuran}`;
+      $("modalCiri").innerHTML = d.ciri.map((c) => `<li>${c}</li>`).join("");
+      $("modalBeda").innerHTML = d.beda.map((b) => `<li>${b}</li>`).join("");
+      $("modalPenyakit").innerHTML = u.penyakit.split(",").map((p) => `<span>${p.trim()}</span>`).join("");
+      const i = UKK_CATALOG.findIndex((x) => x.id === id);
+      const prev = UKK_CATALOG[(i - 1 + UKK_CATALOG.length) % UKK_CATALOG.length];
+      const next = UKK_CATALOG[(i + 1) % UKK_CATALOG.length];
+      $("modalPrevName").textContent = prev.name;
+      $("modalNextName").textContent = next.name;
+      $("modalPrev").onclick = () => openUkkModal(prev.id);
+      $("modalNext").onclick = () => openUkkModal(next.id);
+
+      const imgs = state.gallery[id] || [];
+      $("modalThumbs").innerHTML = imgs.map((it, k) =>
+        `<button type="button" data-k="${k}" aria-label="Foto ${k + 1}"><img src="${imgUrl(it.id, 240)}" alt="" /></button>`).join("");
+      $("modalThumbs").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => showModalImage(Number(b.dataset.k))));
+      showModalImage(imgIndex || 0);
+
+      const modal = $("ukkModal");
+      if (modal.hidden) {
+        state.modalReturnFocus = document.activeElement;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        modal.querySelector(".ukk-modal__close").focus();
+      }
+    }
+
+    function showModalImage(k) {
+      const imgs = state.gallery[state.modalUkk] || [];
+      const main = $("modalMainImg");
+      if (!imgs.length) {
+        main.removeAttribute("src");
+        $("modalImgBadge").textContent = "Belum ada contoh foto";
+        $("modalImgCaption").textContent = "";
+        return;
+      }
+      k = (k + imgs.length) % imgs.length;
+      state.modalImgIndex = k;
+      const it = imgs[k];
+      main.src = imgUrl(it.id, 960);
+      main.alt = `Contoh ${UKK_BY_ID[state.modalUkk].name} ${k + 1}`;
+      $("modalImgBadge").textContent = `${k + 1} / ${imgs.length}`;
+      $("modalImgCaption").innerHTML =
+        `<strong>Label dokter:</strong> ${it.labels.map((l) => UKK_BY_ID[l].name).join(", ")} &bull; <strong>Sumber:</strong> ${escapeHtml(it.source)}`;
+      $("modalThumbs").querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.k) === k));
+    }
+
+    function closeUkkModal() {
+      const modal = $("ukkModal");
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.style.overflow = "";
+      if (state.modalReturnFocus) state.modalReturnFocus.focus();
+    }
+
+    function openGalleryPage() {
+      document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("is-active", t.dataset.mode === "gallery"));
+      navigateToPage("gallery");
+    }
+
+    // ================= Soal latihan (data uji, label dokter) =================
+    async function loadPracticeCase() {
+      state.selectedGuesses.clear();
+      renderUkkPills();
+      setBusy(true, "Memuat soal...");
+      try {
+        const q = state.caseId ? `?exclude=${encodeURIComponent(state.caseId)}` : "";
+        const c = await api(`/api/practice${q}`);
+        state.practiceCount += 1;
+        setImage(c.image, `Soal Latihan #${state.practiceCount}`, c.case_id);
+      } catch (e) {
+        showBanner(`Gagal memuat soal: ${e.message}`, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("is-active", t.dataset.mode === mode));
+      const isPrac = mode === "practice";
+      $("leftCardTitle").textContent = isPrac ? "1. Soal Latihan Klinis (Label Dokter)" : "1. Masukkan Foto Lesi Kulit";
+      $("leftCardSubtitle").textContent = isPrac
+        ? "Amati gambar soal dari data uji (dilabel dokter spesialis kulit) lalu tebak UKK yang terlihat"
+        : "Gunakan kamera HP atau unggah gambar lesi yang ingin dievaluasi";
+      $("btnNewPracticeCase").style.display = isPrac ? "inline-flex" : "none";
+      state.selectedGuesses.clear();
+      renderUkkPills();
+      hideBanner();
+      if (isPrac) {
+        loadPracticeCase();
+      } else {
+        setImage(null);
+      }
+    }
+
+    // ================= Analisis =================
+    async function submitAnalysis() {
+      if (state.busy) return;
+      if (!state.imageDataUrl) {
+        showBanner(state.cameraStream ? "Ambil jepretan foto terlebih dahulu." : "Masukkan foto lesi kulit terlebih dahulu (kamera atau file gambar).");
+        return;
+      }
+      if (state.selectedGuesses.size === 0) {
+        showBanner("Pilih minimal satu tebakan jenis lesi (UKK) terlebih dahulu.");
+        return;
+      }
+      hideBanner();
+      setBusy(true);
+      try {
+        const body = state.caseId ? { case_id: state.caseId } : { image: state.imageDataUrl };
+        const res = await api("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        renderResultsPage(res);
+        navigateToPage("results");
+      } catch (e) {
+        showBanner(`Analisis gagal: ${e.message}`, true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ================= Halaman 2: hasil =================
+    function renderResultsPage(res) {
+      const probs = res.probs, th = res.thresholds;
+      const detected = res.detected;
+      const truth = state.mode === "practice" ? res.truth : null;
+      const guesses = Array.from(state.selectedGuesses).sort((a, b) => probs[b] - probs[a]);
+      const detectedSet = new Set(detected), guessSet = new Set(guesses), truthSet = new Set(truth || []);
+      const tag = (t) => `<span class="hero-tag">${t}</span>`;
+
+      $("doctorTruthRow").style.display = truth ? "flex" : "none";
+      if (truth) $("doctorTruthTags").innerHTML = truth.map((id) => tag(UKK_BY_ID[id].name)).join("");
+      $("userGuessTags").innerHTML = guesses.map((id) => tag(UKK_BY_ID[id].name)).join("");
+      $("modelPredTags").innerHTML = detected.length
+        ? detected.map((id) => tag(`${UKK_BY_ID[id].name} (${pct(probs[id])}%)`)).join("")
+        : tag("Tidak ada UKK yang melewati ambang");
+
+      const refSet = truth ? truthSet : detectedSet;
+      const refName = truth ? "Jawaban Dokter" : "Prediksi";
+      const matched = guesses.filter((g) => refSet.has(g));
+      const extra = guesses.filter((g) => !refSet.has(g));
+      const missed = Array.from(refSet).filter((d) => !guessSet.has(d));
+      const names = (ids) => ids.map((i) => UKK_BY_ID[i].name).join(", ");
+      const fb = [];
+      if (matched.length) fb.push(`<span class="feedback-pill feedback-pill--match">&#10003; ${matched.length} Sesuai ${refName} (${names(matched)})</span>`);
+      if (extra.length) fb.push(`<span class="feedback-pill feedback-pill--review">&#9888; ${extra.length} Perlu Ditinjau (${extra.map((i) => `${UKK_BY_ID[i].name} - ${pct(probs[i])}%`).join(", ")})</span>`);
+      if (missed.length) fb.push(`<span class="feedback-pill feedback-pill--missed">+ ${missed.length} Terlewat (${names(missed)})</span>`);
+      $("evalFeedbackPills").innerHTML = fb.join("");
+
+      // Grad-CAM: foto input + heatmap asli dari model
+      const gallery = $("gradcamGallery");
+      gallery.innerHTML = "";
+      const tiles = [{ label: "Foto Lesi Input", src: state.imageDataUrl }].concat(res.cams.map((c) => ({
+        label: `Heatmap: ${UKK_BY_ID[c.id].name} (${pct(c.prob)}%)${detectedSet.has(c.id) ? "" : " - skor tertinggi"}`,
+        src: c.image
+      })));
+      tiles.forEach((t) => {
+        const card = document.createElement("div");
+        card.className = "heatmap-tile";
+        const media = document.createElement("div");
+        media.className = "heatmap-tile__media";
+        const img = document.createElement("img");
+        img.src = t.src;
+        img.alt = t.label;
+        media.appendChild(img);
+        const cap = document.createElement("p");
+        cap.className = "heatmap-tile__caption";
+        cap.textContent = t.label;
+        card.appendChild(media);
+        card.appendChild(cap);
+        gallery.appendChild(card);
+      });
+
+      // Persentase semua UKK
+      const sortedUkk = [...UKK_CATALOG].sort((a, b) => probs[b.id] - probs[a.id]);
+      let detIdx = 0;
+      $("similarityScoreList").innerHTML = sortedUkk.map((u) => {
+        const p = probs[u.id], isDet = detectedSet.has(u.id), isGuessed = guessSet.has(u.id);
+        let barClass = "score-bar-fill--muted";
+        if (isDet) barClass = detIdx++ % 2 === 0 ? "score-bar-fill--sky" : "score-bar-fill--mint";
+        else if (isGuessed) barClass = "score-bar-fill--indigo";
+        let badge = `<span class="status-tag status-tag--none">Ambang ${pct(th[u.id])}%</span>`;
+        if (isDet) badge = `<span class="status-tag status-tag--detected">Terdeteksi</span>`;
+        else if (isGuessed) badge = `<span class="status-tag status-tag--below">Di bawah ambang</span>`;
+        const nameCls = truthSet.has(u.id) ? "score-row__name is-truth" : "score-row__name";
+        return `<div class="score-row" title="Ambang ${u.name}: ${pct(th[u.id])}%"><span class="${nameCls}">${u.name}</span><div class="score-bar-track"><div class="score-bar-fill ${barClass}" style="width:${Math.max(pct(p), 1)}%"></div></div><span class="score-row__pct">${pct(p)}%</span>${badge}</div>`;
+      }).join("");
+
+      const relevantIds = Array.from(new Set([...(truth || []), ...detected, ...guesses]));
+      state.activeLesionFilter = "all";
+      renderUnifiedLesionInfo(relevantIds, detectedSet, guessSet, truthSet);
+    }
+
+    function renderUnifiedLesionInfo(relevantIds, detectedSet, guessSet, truthSet) {
+      const tabsWrap = $("lesionFilterTabs"), stackWrap = $("unifiedLesionPanels");
+      const tabs = [{ id: "all", label: "Semua" }, ...relevantIds.map((id) => ({ id, label: UKK_BY_ID[id].name }))];
+      tabsWrap.innerHTML = tabs.map((t) => `<button type="button" class="lesion-tab${state.activeLesionFilter === t.id ? " is-active" : ""}" data-filter="${t.id}">${t.label}</button>`).join("");
+      tabsWrap.querySelectorAll(".lesion-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeLesionFilter = btn.dataset.filter;
+          renderUnifiedLesionInfo(relevantIds, detectedSet, guessSet, truthSet);
+        });
+      });
+      const panelStyles = ["lesion-subpanel--sky", "lesion-subpanel--mint", "lesion-subpanel--indigo", "lesion-subpanel--amber"];
+      const visibleIds = state.activeLesionFilter === "all" ? relevantIds : relevantIds.filter((id) => id === state.activeLesionFilter);
+      stackWrap.innerHTML = visibleIds.map((id) => {
+        const u = UKK_BY_ID[id];
+        const origin = [truthSet.has(id) && "Jawaban Dokter", guessSet.has(id) && "Tebakanmu", detectedSet.has(id) && "Terdeteksi AI"].filter(Boolean).join(" & ");
+        const style = panelStyles[relevantIds.indexOf(id) % panelStyles.length];
+        return `<article class="lesion-subpanel ${style}"><div class="lesion-subpanel__head"><h4 class="lesion-subpanel__title">${u.name} (${u.category})</h4><span class="lesion-origin-pill">${origin}</span></div><p class="lesion-subpanel__line"><strong>Ciri khas:</strong> ${u.ciri}</p><p class="lesion-subpanel__line"><strong>Contoh penyakit:</strong> ${u.penyakit}.</p><button type="button" class="lesion-gallery-link" data-ukk="${id}">Lihat contoh foto &amp; cara membedakan &rarr;</button></article>`;
+      }).join("") || `<p class="lesion-subpanel__line">Tidak ada UKK untuk ditampilkan.</p>`;
+    }
+
+    function navigateToPage(target) {
+      state.page = target;
+      $("pageDashboard").classList.toggle("is-active", target === "dashboard");
+      $("pageResults").classList.toggle("is-active", target === "results");
+      $("pageGallery").classList.toggle("is-active", target === "gallery");
+      $("modeTabsNav").style.visibility = target === "results" ? "hidden" : "visible";
+      if (target !== "gallery") {
+        document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("is-active", t.dataset.mode === state.mode));
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ================= Event =================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderUkkPills();
+      loadGallery();
+
+      document.querySelectorAll(".mode-tab").forEach((tab) => tab.addEventListener("click", () => {
+        const m = tab.dataset.mode;
+        if (m === "gallery") { openGalleryPage(); return; }
+        const fromGallery = state.page === "gallery";
+        if (fromGallery) navigateToPage("dashboard");
+        if (m !== state.mode) setMode(m);   // kembali dari galeri ke mode yang sama -> foto & tebakan tetap
+      }));
+
+      // galeri
+      $("btnOpenGallery").addEventListener("click", openGalleryPage);
+      $("galleryFilterTabs").querySelectorAll(".lesion-tab").forEach((b) => b.addEventListener("click", () => {
+        state.galleryFilter = b.dataset.filter;
+        $("galleryFilterTabs").querySelectorAll(".lesion-tab").forEach((x) => x.classList.toggle("is-active", x === b));
+        renderGallery();
+      }));
+      $("gallerySearch").addEventListener("input", (e) => { state.galleryQuery = e.target.value; renderGallery(); });
+      $("ukkModal").addEventListener("click", (e) => { if (e.target.dataset.close) closeUkkModal(); });
+      document.addEventListener("keydown", (e) => {
+        if ($("ukkModal").hidden) return;
+        if (e.key === "Escape") closeUkkModal();
+        else if (e.key === "ArrowRight") showModalImage(state.modalImgIndex + 1);
+        else if (e.key === "ArrowLeft") showModalImage(state.modalImgIndex - 1);
+      });
+      // tautan "Lihat contoh foto" di halaman hasil
+      $("unifiedLesionPanels").addEventListener("click", (e) => {
+        const b = e.target.closest(".lesion-gallery-link");
+        if (b) openUkkModal(b.dataset.ukk);
+      });
+
+      $("btnPickFile").addEventListener("click", () => $("fileInputGallery").click());
+      $("btnOpenCamera").addEventListener("click", openCamera);
+      $("btnCaptureSnap").addEventListener("click", captureSnap);
+      $("btnChangePhoto").addEventListener("click", () => setImage(null));
+      ["fileInputGallery", "fileInputCamera"].forEach((id) => {
+        $(id).addEventListener("change", (e) => { readFile(e.target.files[0]); e.target.value = ""; });
+      });
+
+      // drag & drop ke area foto
+      const dz = $("dropzoneArea");
+      ["dragenter", "dragover"].forEach((ev) => dz.addEventListener(ev, (e) => {
+        if (state.mode !== "photo") return;
+        e.preventDefault(); dz.classList.add("is-dragover");
+      }));
+      ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => {
+        e.preventDefault(); dz.classList.remove("is-dragover");
+        if (ev === "drop" && state.mode === "photo" && e.dataTransfer.files.length) readFile(e.dataTransfer.files[0]);
+      }));
+
+      $("btnNewPracticeCase").addEventListener("click", loadPracticeCase);
+      $("btnResetGuesses").addEventListener("click", () => { state.selectedGuesses.clear(); renderUkkPills(); });
+      $("btnAnalyzeSubmit").addEventListener("click", submitAnalysis);
+      $("btnBackDashboard").addEventListener("click", () => {
+        navigateToPage("dashboard");
+        if (state.mode === "practice") loadPracticeCase();   // soal berikutnya
+      });
+      window.addEventListener("beforeunload", stopCameraStream);
+    });
+</script>
+</body>
+</html>

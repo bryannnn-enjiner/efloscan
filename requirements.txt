@@ -6,4 +6,6 @@ scikit-learn
 matplotlib
 pillow
 requests
-gradio>=4.0
+gradio>=4.0          # hanya untuk app_gradio.py (versi lama)
+fastapi
+uvicorn
